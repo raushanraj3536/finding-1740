@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FindHope — Finding Missing Persons Using AI | MCE Motihari</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #030712;
+      --bg2: #0d1117;
+      --bg3: #111827;
+      --panel: #161f2e;
+      --border: rgba(56,189,248,0.15);
+      --border2: rgba(56,189,248,0.08);
+      --cyan: #38bdf8;
+      --cyan2: #0ea5e9;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --green: #10b981;
+      --purple: #8b5cf6;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --muted2: #94a3b8;
+      --radius: 12px;
+      --glow: 0 0 20px rgba(56,189,248,0.2);
+      --glow-amber: 0 0 20px rgba(245,158,11,0.3);
+      --glow-red: 0 0 20px rgba(239,68,68,0.3);
+      --glow-green: 0 0 20px rgba(16,185,129,0.3);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── GRID BACKGROUND ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none; z-index: 0;
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(3,7,18,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 14px;
+      text-decoration: none;
+    }
+    .nav-logo {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: var(--glow);
+      position: relative;
+    }
+    .nav-logo::after {
+      content: '';
+      position: absolute; inset: -2px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), transparent);
+      z-index: -1;
+      opacity: 0.4;
+    }
+    .nav-title { font-family: 'Rajdhani', sans-serif; }
+    .nav-title h1 { font-size: 1.4rem; font-weight: 700; color: #fff; letter-spacing: 2px; line-height: 1; }
+    .nav-title span { font-size: 0.65rem; color: var(--cyan); letter-spacing: 3px; text-transform: uppercase; }
+    .nav-links { display: flex; gap: 4px; align-items: center; }
+    .nav-links button {
+      background: transparent; color: var(--muted2); border: none;
+      padding: 8px 16px; border-radius: 8px; cursor: pointer;
+      font-size: 0.82rem; font-weight: 500; transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.5px;
+    }
+    .nav-links button:hover { color: var(--cyan); background: rgba(56,189,248,0.08); }
+    .nav-links button.active { color: var(--cyan); background: rgba(56,189,248,0.12); }
+    .nav-links .nav-report {
+      background: linear-gradient(135deg, var(--amber), #d97706);
+      color: #000; font-weight: 700;
+      box-shadow: var(--glow-amber);
+    }
+    .nav-links .nav-report:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+    /* ─── CONNECTION BANNER ─── */
+    .conn-banner {
+      background: rgba(245,158,11,0.1); border-bottom: 1px solid rgba(245,158,11,0.3);
+      padding: 10px 24px; font-size: 0.82rem; color: #fcd34d;
+      display: none; text-align: center; letter-spacing: 0.5px;
+    }
+    .conn-banner.show { display: block; }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative; overflow: hidden;
+      padding: 100px 2rem 120px;
+      text-align: center;
+    }
+    .hero-bg-orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none;
+    }
+    .hero-bg-orb.orb1 { width: 500px; height: 500px; background: rgba(56,189,248,0.06); top: -100px; left: -100px; }
+    .hero-bg-orb.orb2 { width: 400px; height: 400px; background: rgba(245,158,11,0.05); top: -50px; right: -80px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.25);
+      color: var(--cyan); padding: 6px 16px; border-radius: 30px;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .hero-badge span { width: 6px; height: 6px; background: var(--cyan); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.5)} }
+    .hero h2 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+    .hero h2 .line1 { color: #fff; }
+    .hero h2 .line2 {
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 1.05rem; color: var(--muted2);
+      max-width: 520px; margin: 0 auto 40px;
+      line-height: 1.8;
+    }
+    .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 12px 26px; border-radius: 10px; border: none;
+      cursor: pointer; font-size: 0.9rem; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: all 0.2s; font-family: 'Inter', sans-serif;
+    }
+    .btn-cyan {
+      background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+      color: #000; box-shadow: var(--glow);
+    }
+    .btn-cyan:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(56,189,248,0.4); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.04); color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.08); border-color: rgba(56,189,248,0.3); }
+    .btn-amber { background: linear-gradient(135deg, var(--amber), #d97706); color: #000; box-shadow: var(--glow-amber); }
+    .btn-amber:hover { transform: translateY(-2px); }
+    .btn-red { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+    .btn-red:hover { background: rgba(239,68,68,0.25); }
+    .btn-green { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .btn-green:hover { background: rgba(16,185,129,0.25); }
+
+    /* ─── STATS BAR ─── */
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      background: rgba(13,17,23,0.8);
+      position: relative; z-index: 1;
+    }
+    .stat-item {
+      padding: 22px; text-align: center;
+      border-right: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-item::before {
+      content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 60%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .stat-item:hover::before { opacity: 1; }
+    .stat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.9rem; font-weight: 600;
+      color: var(--cyan); line-height: 1;
+      margin-bottom: 6px;
+    }
+    .stat-num.red { color: var(--red); }
+    .stat-num.green { color: var(--green); }
+    .stat-num.amber { color: var(--amber); }
+    .stat-num.purple { color: var(--purple); }
+    .stat-lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; }
+
+    /* ─── MAIN ─── */
+    main { max-width: 1260px; margin: 0 auto; padding: 50px 1.5rem; position: relative; z-index: 1; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ─── SECTION HEADER ─── */
+    .sec-hdr { margin-bottom: 32px; }
+    .sec-hdr h2 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.8rem; font-weight: 700; letter-spacing: 1px; color: #fff;
+    }
+    .sec-hdr p { color: var(--muted2); font-size: 0.88rem; margin-top: 6px; }
+    .sec-tag {
+      display: inline-block;
+      font-size: 0.65rem; font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--cyan); margin-bottom: 8px;
+    }
+
+    /* ─── SEARCH AREA ─── */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 32px;
+    }
+    .search-tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+    .tab-btn {
+      padding: 8px 18px; border-radius: 8px;
+      border: 1px solid var(--border2);
+      background: transparent; color: var(--muted2);
+      cursor: pointer; font-size: 0.82rem; font-weight: 600;
+      transition: all 0.2s; font-family: 'Inter', sans-serif;
+    }
+    .tab-btn.active {
+      border-color: var(--cyan); background: rgba(56,189,248,0.12);
+      color: var(--cyan);
+    }
+    .search-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .search-input {
+      flex: 1; min-width: 200px;
+      padding: 11px 18px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: 0.92rem;
+      outline: none; transition: all 0.2s; font-family: 'Inter', sans-serif;
+    }
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56,189,248,0.08); }
+
+    /* ─── UPLOAD AREA ─── */
+    .upload-zone {
+      border: 1px dashed rgba(56,189,248,0.3);
+      border-radius: 10px; padding: 28px 20px;
+      text-align: center; cursor: pointer;
+      position: relative; transition: all 0.2s;
+      background: rgba(56,189,248,0.02);
+    }
+    .upload-zone:hover { border-color: var(--cyan); background: rgba(56,189,248,0.06); }
+    .upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .upload-icon { font-size: 2.2rem; margin-bottom: 8px; }
+    .upload-zone p { color: var(--muted2); font-size: 0.88rem; }
+    .upload-zone small { color: var(--muted); font-size: 0.78rem; }
+    #face-preview { max-width: 90px; border-radius: 8px; margin: 10px auto 0; display: none; border: 2px solid var(--cyan); }
+
+    /* ─── CAMERA SECTION ─── */
+    .camera-shell {
+      border-radius: 14px; overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative; background: #000;
+      max-width: 720px; margin: 0 auto;
+    }
+    #webcam-video { width: 100%; display: block; }
+    #webcam-canvas { display: none; }
+    .cam-hud { position: absolute; inset: 0; pointer-events: none; }
+    .scan-line {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      box-shadow: 0 0 8px var(--cyan);
+      animation: scanDown 2.5s linear infinite; display: none;
+    }
+    @keyframes scanDown { 0%{top:0;opacity:1}95%{top:100%;opacity:1}100%{top:100%;opacity:0} }
+    .hud-corner {
+      position: absolute; width: 24px; height: 24px;
+      border-color: var(--cyan); border-style: solid;
+    }
+    .hud-corner.tl{top:12px;left:12px;border-width:2px 0 0 2px}
+    .hud-corner.tr{top:12px;right:12px;border-width:2px 2px 0 0}
+    .hud-corner.bl{bottom:12px;left:12px;border-width:0 0 2px 2px}
+    .hud-corner.br{bottom:12px;right:12px;border-width:0 2px 2px 0}
+    .cam-badge {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      background: rgba(0,0,0,0.75); backdrop-filter: blur(10px);
+      color: #fff; padding: 5px 16px; border-radius: 20px;
+      font-size: 0.78rem; font-weight: 600; white-space: nowrap;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .cam-badge.active { color: var(--cyan); border-color: rgba(56,189,248,0.3); }
+    .cam-badge.match { color: var(--green); border-color: rgba(16,185,129,0.3); }
+    .cam-controls { display: flex; gap: 12px; justify-content: center; margin-top: 18px; flex-wrap: wrap; align-items: center; }
+    .select-dark {
+      padding: 9px 14px; border-radius: 8px;
+      background: var(--bg2); border: 1px solid var(--border);
+      color: var(--text); font-family: 'Inter', sans-serif;
+      font-size: 0.82rem; outline: none;
+    }
+
+    /* ─── LIVE MATCH ─── */
+    .live-match {
+      margin-top: 20px; border-radius: 12px;
+      border: 1px solid rgba(16,185,129,0.3);
+      background: rgba(16,185,129,0.05);
+      display: none; overflow: hidden;
+    }
+    .live-match.open { display: block; }
+    .lm-header {
+      background: rgba(16,185,129,0.15); border-bottom: 1px solid rgba(16,185,129,0.2);
+      padding: 12px 18px; font-weight: 700; color: var(--green); font-size: 0.9rem;
+    }
+    .lm-body { padding: 18px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .lm-photo {
+      width: 72px; height: 72px; border-radius: 10px; object-fit: cover;
+      border: 2px solid rgba(16,185,129,0.4); flex-shrink: 0;
+    }
+    .lm-conf {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem; font-weight: 700; color: var(--green);
+    }
+
+    /* ─── EMAIL ALERT BADGE ─── */
+    .email-alert {
+      display: none; margin-top: 14px;
+      background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 10px; padding: 14px 18px;
+      color: #c4b5fd; font-size: 0.86rem;
+    }
+    .email-alert.show { display: block; }
+    .email-alert strong { color: #a78bfa; }
+
+    /* ─── PERSON GRID ─── */
+    .persons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .person-card {
+      background: var(--panel); border: 1px solid var(--border2);
+      border-radius: var(--radius); overflow: hidden;
+      cursor: pointer; transition: all 0.25s;
+    }
+    .person-card:hover {
+      border-color: rgba(56,189,248,0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    }
+    .card-img {
+      height: 190px; background: var(--bg3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem; overflow: hidden; position: relative;
+    }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; }
+    .card-status-pill {
+      position: absolute; top: 10px; right: 10px;
+      padding: 3px 10px; border-radius: 20px;
+      font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    }
+    .status-missing { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+    .status-found { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .card-body { padding: 16px; }
+    .card-name { font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .card-meta { font-size: 0.78rem; color: var(--muted2); line-height: 1.7; }
+    .card-case {
+      display: inline-block; margin-top: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem; color: var(--cyan);
+      background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.15);
+      padding: 3px 8px; border-radius: 6px;
+    }
+    .conf-bar { height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; margin-top: 10px; }
+    .conf-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--red), var(--green)); }
+
+    /* ─── FORM ─── */
+    .form-container {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 36px;
+      max-width: 820px; margin: 0 auto;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-group { display: flex; flex-direction: column; gap: 7px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: 0.72rem; font-weight: 600; color: var(--cyan);
+      text-transform: uppercase; letter-spacing: 1.5px;
+    }
+    input, select, textarea {
+      padding: 11px 14px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text);
+      font-size: 0.92rem; outline: none; transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(56,189,248,0.08);
+    }
+    select option { background: var(--bg2); }
+    textarea { min-height: 90px; resize: vertical; }
+    .photo-upload {
+      border: 1px dashed rgba(56,189,248,0.3); border-radius: 10px;
+      padding: 24px; text-align: center; cursor: pointer;
+      position: relative; background: rgba(56,189,248,0.02);
+      transition: all 0.2s;
+    }
+    .photo-upload:hover { border-color: var(--cyan); background: rgba(56,189,248,0.05); }
+    .photo-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    #report-preview { max-width: 120px; border-radius: 8px; margin: 12px auto 0; display: none; border: 2px solid var(--cyan); }
+    .submit-btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+      color: #000; border: none; border-radius: 10px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      margin-top: 12px; transition: all 0.2s;
+      font-family: 'Rajdhani', sans-serif; letter-spacing: 2px; text-transform: uppercase;
+      box-shadow: var(--glow);
+    }
+    .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(56,189,248,0.4); }
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(8px);
+      z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; max-width: 620px; width: 100%;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+    }
+    .modal-hdr {
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-hdr span {
+      font-family: 'Rajdhani', sans-serif; font-size: 1.2rem;
+      font-weight: 700; color: #fff; letter-spacing: 1px;
+    }
+    .modal-close {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      color: var(--muted2); font-size: 1rem; cursor: pointer;
+      width: 30px; height: 30px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .modal-close:hover { background: rgba(239,68,68,0.15); color: #fca5a5; }
+    .modal-body { padding: 24px; }
+    .modal-photo {
+      width: 100%; max-height: 280px; object-fit: cover;
+      border-radius: 10px; margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+    .detail-row {
+      display: flex; gap: 12px; padding: 10px 0;
+      border-bottom: 1px solid var(--border2); font-size: 0.88rem;
+    }
+    .detail-lbl { font-weight: 600; color: var(--cyan); min-width: 140px; font-size: 0.82rem; }
+    .found-btn {
+      background: rgba(16,185,129,0.15); color: #6ee7b7;
+      border: 1px solid rgba(16,185,129,0.3);
+      padding: 10px 24px; border-radius: 8px; cursor: pointer;
+      font-weight: 700; margin-top: 16px; transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .found-btn:hover { background: rgba(16,185,129,0.25); }
+    .notify-btn {
+      background: rgba(139,92,246,0.15); color: #c4b5fd;
+      border: 1px solid rgba(139,92,246,0.3);
+      padding: 10px 24px; border-radius: 8px; cursor: pointer;
+      font-weight: 700; margin-top: 8px; margin-left: 8px; transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+    .notify-btn:hover { background: rgba(139,92,246,0.25); }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px; z-index: 999;
+      padding: 14px 20px; border-radius: 10px; font-weight: 600; font-size: 0.88rem;
+      border: 1px solid var(--border);
+      background: var(--panel); color: var(--text);
+      transform: translateY(100px); transition: transform 0.3s;
+      backdrop-filter: blur(10px);
+      display: flex; align-items: center; gap: 10px;
+      max-width: 360px;
+    }
+    .toast.show { transform: translateY(0); }
+    .toast.success { border-color: rgba(16,185,129,0.4); color: #6ee7b7; }
+    .toast.error { border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+    .toast.info { border-color: rgba(139,92,246,0.4); color: #c4b5fd; }
+
+    /* ─── SCAN LOG ─── */
+    .scan-log-wrap {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      max-height: 240px; overflow-y: auto; margin-top: 24px;
+    }
+    .scan-log-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 10px; border-radius: 6px;
+      font-size: 0.8rem; margin-bottom: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .scan-log-item.match { background: rgba(16,185,129,0.08); color: var(--green); }
+    .scan-log-item.nomatch { color: var(--muted); }
+    .scan-log-item.err { color: var(--red); }
+    .scan-log-time { color: var(--muted); margin-right: 4px; }
+
+    /* ─── ABOUT ─── */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .about-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+    }
+    .about-card h3 {
+      font-family: 'Rajdhani', sans-serif; font-size: 1.1rem;
+      color: var(--cyan); margin-bottom: 14px; letter-spacing: 1px;
+    }
+    .about-card p, .about-card li {
+      color: var(--muted2); line-height: 1.8; font-size: 0.88rem; list-style: none;
+    }
+    .about-card li::before { content: "→ "; color: var(--cyan); }
+    .tech-tag {
+      display: inline-block;
+      background: rgba(56,189,248,0.08); color: var(--cyan);
+      border: 1px solid rgba(56,189,248,0.2);
+      padding: 4px 12px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 600; margin: 3px 2px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── LOADER / EMPTY ─── */
+    .loader { text-align: center; padding: 70px; color: var(--muted); }
+    .spinner {
+      width: 44px; height: 44px; border: 3px solid rgba(56,189,248,0.1);
+      border-top-color: var(--cyan); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty-state { text-align: center; padding: 70px; color: var(--muted); }
+    .empty-state .icon { font-size: 3.5rem; margin-bottom: 14px; opacity: 0.5; }
+
+    /* ─── HUD INFO BOX ─── */
+    .hud-info {
+      background: rgba(56,189,248,0.05); border: 1px solid rgba(56,189,248,0.15);
+      border-radius: 10px; padding: 14px 18px; font-size: 0.82rem; color: #7dd3fc;
+      margin-top: 14px; line-height: 1.7;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--bg2); border-top: 1px solid var(--border);
+      color: var(--muted); text-align: center; padding: 28px;
+      font-size: 0.78rem; margin-top: 80px; letter-spacing: 0.5px;
+    }
+    footer strong { color: var(--cyan); }
+
+    /* ─── RESPONSIVE ─── */
+    @media(max-width:700px) {
+      .hero h2 { font-size: 2.2rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .about-grid { grid-template-columns: 1fr; }
+      nav { padding: 0 1rem; }
+      .nav-links button { padding: 7px 10px; font-size: 0.78rem; }
+    }
+    @media(max-width:480px) {
+      .stats-bar { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- CONNECTION BANNER -->
+<div class="conn-banner" id="conn-banner">
+  ⚠ &nbsp;Backend unreachable — make sure <strong>python app.py</strong> is running on port 5000
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">🔍</div>
+    <div class="nav-title">
+      <h1>FINDHOPE</h1>
+      <span>MCE Motihari · AI System</span>
+    </div>
+  </div>
+  <div class="nav-links">
+    <button class="active" onclick="showPage('home')">Home</button>
+    <button onclick="showPage('search')">Search</button>
+    <button onclick="showPage('camera')">📷 Live Scan</button>
+    <button onclick="showPage('cases')">All Cases</button>
+    <button onclick="showPage('about')">About</button>
+    <button class="nav-report" onclick="showPage('report')">+ Report Missing</button>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span id="modal-title">Case Details</span>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HOME PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg-orb orb1"></div>
+    <div class="hero-bg-orb orb2"></div>
+    <div class="hero-badge"><span></span>AI-Powered · Real-Time Detection</div>
+    <h2>
+      <div class="line1">Finding Missing Persons</div>
+      <div class="line2">Using Artificial Intelligence</div>
+    </h2>
+    <p>Deep-learning facial recognition system built to help authorities and families locate missing individuals quickly and accurately.</p>
+    <div class="hero-btns">
+      <button class="btn btn-cyan" onclick="showPage('camera')">📷 Live Camera Scan</button>
+      <button class="btn btn-ghost" onclick="showPage('search')">🔍 Search by Photo</button>
+      <button class="btn btn-amber" onclick="showPage('report')">📋 Report Missing</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-num red" id="stat-missing">–</div>
+      <div class="stat-lbl">Currently Missing</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num green" id="stat-found">–</div>
+      <div class="stat-lbl">Found</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="stat-total">–</div>
+      <div class="stat-lbl">Total Cases</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num amber" id="stat-rate">–%</div>
+      <div class="stat-lbl">Recovery Rate</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num purple" id="stat-emails">–</div>
+      <div class="stat-lbl">Email Alerts Sent</div>
+    </div>
+  </div>
+
+  <main>
+    <div class="sec-hdr">
+      <div class="sec-tag">// Recent Cases</div>
+      <h2>Latest Missing Persons</h2>
+      <p>Click any card to view full case details</p>
+    </div>
+    <div class="persons-grid" id="home-grid">
+      <div class="loader"><div class="spinner"></div>Loading cases…</div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SEARCH PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-search">
+  <main>
+    <div class="sec-hdr">
+      <div class="sec-tag">// Identification</div>
+      <h2>Search Missing Persons</h2>
+      <p>Text-based search or AI face-matching against the full database</p>
+    </div>
+    <div class="panel">
+      <div class="search-tabs">
+        <button class="tab-btn active" onclick="switchTab('text',this)">📝 Text Search</button>
+        <button class="tab-btn" onclick="switchTab('face',this)">🤖 Face Match (Upload)</button>
+      </div>
+      <div id="text-panel">
+        <div class="search-row">
+          <input class="search-input" id="text-query" type="text" placeholder="Name, location, or case number…" onkeydown="if(event.key==='Enter')doTextSearch()"/>
+          <button class="btn btn-cyan" onclick="doTextSearch()">Search</button>
+        </div>
+      </div>
+      <div id="face-panel" style="display:none">
+        <div class="upload-zone">
+          <input type="file" accept="image/*" onchange="onFaceFile(event)"/>
+          <div class="upload-icon">🖼️</div>
+          <p><strong>Click or drag a photo here</strong></p>
+          <small>AI will compare it against all registered missing persons</small>
+          <img id="face-preview" alt="preview"/>
+        </div>
+        <div style="text-align:center;margin-top:16px">
+          <button class="btn btn-cyan" onclick="doFaceSearch()">🤖 Run AI Face Match</button>
+        </div>
+      </div>
+    </div>
+    <div id="search-results"></div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     CAMERA PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-camera">
+  <main>
+    <div class="sec-hdr">
+      <div class="sec-tag">// Live Detection</div>
+      <h2>Real-Time Camera Scan</h2>
+      <p>Webcam scans faces automatically every few seconds and matches against the full database</p>
+    </div>
+
+    <div class="panel">
+      <div class="camera-shell">
+        <video id="webcam-video" autoplay playsinline muted></video>
+        <canvas id="webcam-canvas"></canvas>
+        <div class="cam-hud">
+          <div class="scan-line" id="scan-line"></div>
+          <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
+          <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+          <div class="cam-badge" id="cam-status">Camera Off</div>
+        </div>
+      </div>
+
+      <div class="cam-controls">
+        <button class="btn btn-cyan" id="btn-start" onclick="startCam()">▶ Start Camera</button>
+        <button class="btn btn-red" id="btn-stop" onclick="stopCam()" style="display:none">⏹ Stop</button>
+        <button class="btn btn-green" id="btn-snap" onclick="snapNow()" style="display:none">📸 Snap Now</button>
+        <span style="color:var(--muted);font-size:0.82rem;display:flex;align-items:center;gap:8px;">
+          Interval:
+          <select id="scan-interval" class="select-dark">
+            <option value="2000">2 sec</option>
+            <option value="3000" selected>3 sec</option>
+            <option value="5000">5 sec</option>
+            <option value="10000">10 sec</option>
+          </select>
+        </span>
+      </div>
+
+      <div class="hud-info">
+        <strong>How it works:</strong> Click Start Camera → browser asks for location permission → GPS locks on (up to 8 sec) → scanning begins. Each frame is compared against all registered missing persons. On match (≥50% confidence), an <strong>email with GPS coordinates + Google Maps link + address</strong> is sent — maximum <strong>once every 30 minutes per case</strong> to prevent spam.
+      </div>
+
+      <!-- GPS Status Bar -->
+      <div style="margin-top:12px;display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:8px;padding:10px 16px;flex-wrap:wrap;">
+        <span style="font-size:1rem">&#128225;</span>
+        <span id="gps-status" style="font-size:0.78rem;color:var(--muted2);font-family:JetBrains Mono,monospace;flex:1;">&#128205; GPS inactive — click Start Camera to get your location</span>
+        <span style="font-size:0.7rem;color:var(--muted);font-family:JetBrains Mono,monospace;">GPS powers the Maps link in the email alert</span>
+      </div>
+    </div>
+
+    <!-- Live Match Result -->
+    <div class="live-match" id="live-match-box">
+      <div class="lm-header" id="lm-hdr">✅ Potential Match Found!</div>
+      <div class="lm-body" id="lm-body"></div>
+    </div>
+
+    <!-- Email Notification Feedback -->
+    <div class="email-alert" id="email-alert-box">
+      <strong>📧 Email Alert Sent!</strong><br/>
+      <span id="email-alert-text"></span>
+    </div>
+
+    <!-- Scan Log -->
+    <div class="sec-hdr" style="margin-top:32px;margin-bottom:12px">
+      <div class="sec-tag">// Activity Log</div>
+    </div>
+    <div class="scan-log-wrap">
+      <div id="scan-log" style="color:var(--muted);padding:8px;font-size:0.82rem;font-family:'JetBrains Mono',monospace;">
+        Start the camera to begin scanning…
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ALL CASES PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-cases">
+  <main>
+    <div class="sec-hdr" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="sec-tag">// Database</div>
+        <h2>All Cases</h2>
+        <p>Browse all registered missing persons</p>
+      </div>
+      <select id="cases-filter" class="select-dark" onchange="casePage=1;loadCases()">
+        <option value="missing">Currently Missing</option>
+        <option value="found">Found</option>
+      </select>
+    </div>
+    <div class="persons-grid" id="cases-grid">
+      <div class="loader"><div class="spinner"></div>Loading…</div>
+    </div>
+    <div id="cases-pages" style="text-align:center;margin-top:28px"></div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     REPORT PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-report">
+  <main>
+    <div class="sec-hdr">
+      <div class="sec-tag">// New Case</div>
+      <h2>Report a Missing Person</h2>
+      <p>Fill the form below to register a new case. Provide a clear photo for best AI matching results.</p>
+    </div>
+    <div class="form-container">
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name *</label><input id="f-name" type="text" placeholder="e.g. Rahul Kumar"/></div>
+        <div class="form-group"><label>Age *</label><input id="f-age" type="number" placeholder="e.g. 24" min="1" max="120"/></div>
+        <div class="form-group"><label>Gender *</label>
+          <select id="f-gender"><option value="">Select Gender</option><option>Male</option><option>Female</option><option>Other</option></select>
+        </div>
+        <div class="form-group"><label>Last Seen Date *</label><input id="f-date" type="date"/></div>
+        <div class="form-group full"><label>Last Seen Location *</label><input id="f-location" type="text" placeholder="e.g. Near Motihari Bus Stand, Bihar"/></div>
+        <div class="form-group full"><label>Physical Description</label><textarea id="f-desc" placeholder="Height, complexion, clothing worn, identifying marks…"></textarea></div>
+        <div class="form-group"><label>Contact Person Name *</label><input id="f-cname" type="text" placeholder="Your full name"/></div>
+        <div class="form-group"><label>Contact Phone *</label><input id="f-phone" type="tel" placeholder="10-digit mobile number"/></div>
+        <div class="form-group full">
+          <label>Contact Email <span style="color:var(--green);font-size:0.65rem;">(recommended — for AI match alerts)</span></label>
+          <input id="f-email" type="email" placeholder="you@example.com — alerts sent here on match"/>
+        </div>
+        <div class="form-group full">
+          <label>Recent Photo <span style="color:var(--muted);font-size:0.65rem;">(JPG/PNG · used for AI face matching)</span></label>
+          <div class="photo-upload">
+            <input type="file" accept="image/*" onchange="onReportPhoto(event)"/>
+            <div>📷 <strong>Upload a clear face photo</strong><br/><small style="color:var(--muted)">Higher resolution = better matching accuracy</small></div>
+            <img id="report-preview" alt="preview"/>
+          </div>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="submitReport()">📋 Submit Missing Person Report</button>
+    </div>
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ABOUT PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-about">
+  <main>
+    <div class="sec-hdr">
+      <div class="sec-tag">// System Info</div>
+      <h2>About FindHope</h2>
+      <p>AI-powered missing persons detection system — developed at Motihari College of Engineering</p>
+    </div>
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>🎯 Objective</h3>
+        <p>FindHope is an AI-based web application developed by CSE students of MCE Motihari to assist authorities and families in locating missing persons using deep learning face recognition technology.</p>
+      </div>
+      <div class="about-card">
+        <h3>🤖 AI & Features</h3>
+        <ul>
+          <li>128-D deep learning face encoding (dlib)</li>
+          <li>Live webcam real-time scanning</li>
+          <li>Photo upload AI face matching</li>
+          <li>Confidence score per result</li>
+          <li>Automatic email alerts on match detection</li>
+          <li>SMS-ready architecture</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3>💻 Tech Stack</h3>
+        <span class="tech-tag">Python 3.x</span>
+        <span class="tech-tag">Flask</span>
+        <span class="tech-tag">face_recognition</span>
+        <span class="tech-tag">dlib</span>
+        <span class="tech-tag">SQLite</span>
+        <span class="tech-tag">smtplib</span>
+        <span class="tech-tag">WebRTC</span>
+        <span class="tech-tag">HTML5/CSS3/JS</span>
+      </div>
+      <div class="about-card">
+        <h3>🏫 Developed By</h3>
+        <p>
+          <strong style="color:#fff">Dept. of Computer Science & Engineering</strong><br/>
+          Motihari College of Engineering<br/>
+          East Champaran, Bihar — 845401<br/><br/>
+          <em style="color:var(--cyan)">B.Tech Final Year Project (BTP)</em>
+        </p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <strong>FindHope</strong> — Finding Missing Persons Using AI &nbsp;|&nbsp; Dept. of CSE, MCE Motihari &nbsp;|&nbsp; Built with ❤️ for a safer society
+</footer>
+
+<script>
+const API = 'http://127.0.0.1:5000/api';
+let faceFile = null, reportFile = null;
+let camStream = null, scanTimer = null, scanCount = 0;
+let casePage = 1;
+
+// ─── CONNECTION ───────────────────────────────────────────────────────────────
+async function checkConn() {
+  try {
+    const r = await fetch(API+'/health',{signal:AbortSignal.timeout(3000)});
+    if(r.ok){document.getElementById('conn-banner').classList.remove('show');return true;}
+  } catch(e){}
+  document.getElementById('conn-banner').classList.add('show');
+  return false;
+}
+
+// ─── PAGE NAV ─────────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
+  if(name!=='camera')stopCam();
+  if(name==='home'){loadStats();loadHome();}
+  if(name==='cases')loadCases();
+}
+
+// ─── STATS ────────────────────────────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const d=await(await fetch(API+'/stats',{signal:AbortSignal.timeout(4000)})).json();
+    document.getElementById('stat-missing').textContent=d.missing;
+    document.getElementById('stat-found').textContent=d.found;
+    document.getElementById('stat-total').textContent=d.total;
+    document.getElementById('stat-rate').textContent=d.found_rate+'%';
+    document.getElementById('stat-emails').textContent=d.emails_sent||0;
+  } catch(e){checkConn();}
+}
+
+// ─── CARD ─────────────────────────────────────────────────────────────────────
+function card(p, conf=null) {
+  const img = p.photo_url
+    ? `<img src="http://127.0.0.1:5000${p.photo_url}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='👤'">`
+    : '👤';
+  const bar = conf!==null
+    ? `<div class="conf-bar"><div class="conf-fill" style="width:${conf}%"></div></div><small style="color:var(--muted);font-size:0.72rem">Match: ${conf}%</small>`
+    : '';
+  return `<div class="person-card" onclick="openModal('${p.id}')">
+    <div class="card-img">${img}
+      <span class="card-status-pill status-${p.status}">${p.status}</span>
+    </div>
+    <div class="card-body">
+      <div class="card-name">${p.name}</div>
+      <div class="card-meta">Age: ${p.age} · ${p.gender}<br/>📍 ${p.last_seen_location}<br/>📅 ${p.last_seen_date}</div>
+      ${bar}
+      <div class="card-case">${p.case_number}</div>
+    </div>
+  </div>`;
+}
+
+async function loadHome() {
+  const g=document.getElementById('home-grid');
+  g.innerHTML='<div class="loader"><div class="spinner"></div>Loading cases…</div>';
+  try {
+    const d=await(await fetch(API+'/persons?per_page=8',{signal:AbortSignal.timeout(5000)})).json();
+    g.innerHTML=d.results.length
+      ? d.results.map(p=>card(p)).join('')
+      : '<div class="empty-state"><div class="icon">🔍</div><p>No cases yet. Report a missing person to get started.</p></div>';
+  } catch(e) {
+    checkConn();
+    g.innerHTML='<div class="empty-state"><div class="icon">⚠️</div><p>Cannot connect to backend.<br/><small>Run <strong>python app.py</strong> in your terminal.</small></p></div>';
+  }
+}
+
+async function loadCases() {
+  const status=document.getElementById('cases-filter').value;
+  const g=document.getElementById('cases-grid');
+  g.innerHTML='<div class="loader"><div class="spinner"></div>Loading…</div>';
+  try {
+    const d=await(await fetch(API+`/persons?status=${status}&page=${casePage}&per_page=12`,{signal:AbortSignal.timeout(5000)})).json();
+    g.innerHTML=d.results.length
+      ? d.results.map(p=>card(p)).join('')
+      : '<div class="empty-state"><div class="icon">📭</div><p>No cases found.</p></div>';
+    document.getElementById('cases-pages').innerHTML=Array.from({length:d.pages},(_,i)=>
+      `<button onclick="casePage=${i+1};loadCases()" style="padding:7px 14px;margin:2px;border-radius:8px;border:1px solid ${casePage===i+1?'var(--cyan)':'var(--border)'};background:${casePage===i+1?'rgba(56,189,248,0.15)':'transparent'};color:${casePage===i+1?'var(--cyan)':'var(--muted2)'};cursor:pointer;font-family:Inter,sans-serif;font-size:0.82rem">${i+1}</button>`
+    ).join('');
+  } catch(e) {g.innerHTML='<div class="empty-state"><div class="icon">⚠️</div><p>Cannot connect.</p></div>';}
+}
+
+// ─── SEARCH ───────────────────────────────────────────────────────────────────
+function switchTab(tab,btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  document.getElementById('text-panel').style.display=tab==='text'?'':'none';
+  document.getElementById('face-panel').style.display=tab==='face'?'':'none';
+}
+
+async function doTextSearch() {
+  const q=document.getElementById('text-query').value.trim();
+  const res=document.getElementById('search-results');
+  res.innerHTML='<div class="loader"><div class="spinner"></div>Searching…</div>';
+  try {
+    const d=await(await fetch(API+`/search/text?q=${encodeURIComponent(q)}`,{signal:AbortSignal.timeout(5000)})).json();
+    res.innerHTML=d.results.length
+      ? `<p style="color:var(--muted2);font-size:0.82rem;margin-bottom:16px">${d.total} result(s)</p><div class="persons-grid">${d.results.map(p=>card(p)).join('')}</div>`
+      : '<div class="empty-state"><div class="icon">🔍</div><p>No matching persons found.</p></div>';
+  } catch(e) {res.innerHTML='<div class="empty-state"><div class="icon">⚠️</div><p>Server not reachable.</p></div>';}
+}
+
+function onFaceFile(e) {
+  faceFile=e.target.files[0]; if(!faceFile)return;
+  const prev=document.getElementById('face-preview');
+  const rd=new FileReader(); rd.onload=ev=>{prev.src=ev.target.result;prev.style.display='block';}; rd.readAsDataURL(faceFile);
+}
+
+async function doFaceSearch() {
+  if(!faceFile){showToast('Please select a photo first','error');return;}
+  const res=document.getElementById('search-results');
+  res.innerHTML='<div class="loader"><div class="spinner"></div>Running AI face match…</div>';
+  const fd=new FormData(); fd.append('photo',faceFile);
+  try {
+    const r=await fetch(API+'/search/face',{method:'POST',body:fd,signal:AbortSignal.timeout(20000)});
+    const d=await r.json();
+    if(d.results&&d.results.length>0){
+      res.innerHTML=`<p style="color:var(--muted2);font-size:0.82rem;margin-bottom:16px">${d.total} potential match(es)</p><div class="persons-grid">${d.results.map(p=>card(p,p.confidence)).join('')}</div>`;
+      // Email feedback
+      if(d.emails_sent&&d.emails_sent.length>0){
+        const names=d.emails_sent.map(e=>e.name).join(', ');
+        showToast(`📧 Email alert sent for: ${names}`,'info');
+      }
+    } else {
+      res.innerHTML='<div class="empty-state"><div class="icon">🤖</div><p>No face matches found in the database.</p></div>';
+    }
+  } catch(e){res.innerHTML='<div class="empty-state"><div class="icon">⚠️</div><p>Server not reachable.</p></div>';}
+}
+
+// ─── GPS ──────────────────────────────────────────────────────────────────────
+let currentLat = null, currentLng = null, currentAddress = null, gpsWatchId = null;
+
+// Get one accurate fix immediately (Promise), then keep watching for updates.
+// Resolves as soon as first position is received OR after maxWait ms (fallback).
+function getGPSWithTimeout(maxWaitMs = 8000) {
+  return new Promise(resolve => {
+    if (!navigator.geolocation) {
+      updateGPSStatus('unavailable', '📍 GPS not supported by this browser');
+      resolve(false);
+      return;
+    }
+
+    updateGPSStatus('acquiring', '🔵 Acquiring GPS location… please wait');
+    let resolved = false;
+
+    // Fallback: if GPS takes too long, start scanning anyway without coords
+    const fallback = setTimeout(() => {
+      if (!resolved) {
+        resolved = true;
+        updateGPSStatus('error', '⚠️ GPS timeout — location unavailable for this scan');
+        resolve(false);
+      }
+    }, maxWaitMs);
+
+    // Try to get position
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        if (!resolved) {
+          resolved = true;
+          clearTimeout(fallback);
+          currentLat     = pos.coords.latitude;
+          currentLng     = pos.coords.longitude;
+          const acc      = Math.round(pos.coords.accuracy);
+          updateGPSStatus('active',
+            `📍 ${currentLat.toFixed(5)}°N, ${currentLng.toFixed(5)}°E  (±${acc}m)`);
+          reverseGeocode(currentLat, currentLng);
+          resolve(true);
+        }
+      },
+      err => {
+        if (!resolved) {
+          resolved = true;
+          clearTimeout(fallback);
+          const msgs = {1:'Permission denied', 2:'Position unavailable', 3:'Timeout'};
+          updateGPSStatus('error',
+            `📍 GPS error: ${msgs[err.code]||err.message} — allow location in browser settings`);
+          resolve(false);
+        }
+      },
+      { enableHighAccuracy: true, timeout: maxWaitMs - 500, maximumAge: 0 }
+    );
+  });
+}
+
+// Keep watching GPS so coordinates stay fresh while camera runs
+function startGPSWatch() {
+  if (!navigator.geolocation) return;
+  gpsWatchId = navigator.geolocation.watchPosition(
+    pos => {
+      currentLat = pos.coords.latitude;
+      currentLng = pos.coords.longitude;
+      const acc  = Math.round(pos.coords.accuracy);
+      updateGPSStatus('active',
+        `📍 ${currentLat.toFixed(5)}°N, ${currentLng.toFixed(5)}°E  (±${acc}m)`);
+      reverseGeocode(currentLat, currentLng);
+    },
+    err => { /* silent — we already have coords from first fix */ },
+    { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+  );
+}
+
+function stopGPS() {
+  if (gpsWatchId !== null) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+  currentLat = null; currentLng = null; currentAddress = null;
+}
+
+// Reverse geocode lat/lng → human-readable address using OpenStreetMap (free, no API key)
+async function reverseGeocode(lat, lng) {
+  try {
+    const r = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`,
+      { headers: { 'Accept-Language': 'en' } }
+    );
+    const d = await r.json();
+    if (d && d.display_name) {
+      // Shorten to city/state level
+      const parts = d.display_name.split(',');
+      currentAddress = parts.slice(0, 4).join(',').trim();
+      updateGPSStatus('active',
+        `📍 ${currentAddress}  (${lat.toFixed(4)}°N, ${lng.toFixed(4)}°E)`);
+    }
+  } catch(e) {
+    // Silently ignore — we still have raw coordinates
+  }
+}
+
+function updateGPSStatus(state, text) {
+  const el = document.getElementById('gps-status');
+  if (!el) return;
+  const colors = {
+    acquiring: '#38bdf8',
+    active:    '#10b981',
+    error:     '#f59e0b',
+    unavailable:'#64748b'
+  };
+  el.textContent = text;
+  el.style.color = colors[state] || '#94a3b8';
+}
+
+// ─── CAMERA ───────────────────────────────────────────────────────────────────
+async function startCam() {
+  try {
+    // 1. Start camera stream
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: 720, height: 480 }, audio: false
+    });
+    const vid = document.getElementById('webcam-video');
+    vid.srcObject = camStream;
+
+    document.getElementById('btn-start').style.display = 'none';
+    document.getElementById('btn-stop').style.display  = '';
+    document.getElementById('btn-snap').style.display  = '';
+    document.getElementById('scan-line').style.display = '';
+    scanCount = 0;
+    setCamSt('🔵 Getting GPS location…', 'active');
+
+    // 2. Get GPS FIRST — wait up to 8 seconds before starting scans
+    await getGPSWithTimeout(8000);
+
+    // 3. Start continuous GPS watch to keep coordinates fresh
+    startGPSWatch();
+
+    // 4. NOW start scanning (GPS is ready or timed out gracefully)
+    setCamSt('🟢 Scanning…', 'active');
+    scheduleScan();
+
+  } catch(e) {
+    showToast('Camera access denied — allow camera in browser settings', 'error');
+  }
+}
+
+function stopCam() {
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+  document.getElementById('webcam-video').srcObject = null;
+  document.getElementById('btn-start').style.display = '';
+  document.getElementById('btn-stop').style.display  = 'none';
+  document.getElementById('btn-snap').style.display  = 'none';
+  document.getElementById('scan-line').style.display = 'none';
+  setCamSt('Camera Off', '');
+  stopGPS();
+  updateGPSStatus('unavailable', '📍 GPS inactive — start camera to activate');
+}
+
+function scheduleScan() {
+  if(!camStream)return;
+  const iv=parseInt(document.getElementById('scan-interval').value);
+  scanTimer=setTimeout(async()=>{await snapNow();scheduleScan();},iv);
+}
+
+async function snapNow() {
+  const vid=document.getElementById('webcam-video');
+  const cvs=document.getElementById('webcam-canvas');
+  if(!camStream||!vid.videoWidth)return;
+  cvs.width=vid.videoWidth; cvs.height=vid.videoHeight;
+  cvs.getContext('2d').drawImage(vid,0,0);
+  scanCount++;
+  setCamSt(`🔵 Scanning #${scanCount}…`,'active');
+  cvs.toBlob(async blob=>{
+    if(!blob)return;
+    const fd=new FormData();
+    fd.append('photo', blob, 'frame.jpg');
+    // Attach GPS coordinates + human-readable address if available
+    if(currentLat !== null && currentLng !== null){
+      fd.append('latitude',  currentLat.toString());
+      fd.append('longitude', currentLng.toString());
+      // Use reverse-geocoded address if available, otherwise raw coords
+      const locStr = currentAddress
+        ? `${currentAddress} (${currentLat.toFixed(5)}°N, ${currentLng.toFixed(5)}°E)`
+        : `${currentLat.toFixed(5)}°N, ${currentLng.toFixed(5)}°E`;
+      fd.append('location', locStr);
+    }
+    const t=new Date().toLocaleTimeString();
+    try {
+      const r=await fetch(API+'/search/face',{method:'POST',body:fd,signal:AbortSignal.timeout(10000)});
+      if(!r.ok)throw new Error();
+      const d=await r.json();
+      if(d.results&&d.results.length>0){
+        const top=d.results[0];
+        setCamSt(`✅ MATCH — ${top.confidence}% · ${top.name}`,'match');
+        showLiveMatch(top);
+
+        // Determine email note for scan log
+        let emailNote = '';
+        if(d.emails_sent && d.emails_sent.length > 0){
+          const gpsNote = (currentLat !== null) ? ' + 📍 GPS' : '';
+          emailNote = `📧 Email sent${gpsNote}`;
+          const emailBox  = document.getElementById('email-alert-box');
+          const emailText = document.getElementById('email-alert-text');
+          const gpsStr = currentLat
+            ? ` · 📍 ${currentAddress || (currentLat.toFixed(5)+'°N, '+currentLng.toFixed(5)+'°E')}`
+            : ' · 📍 Location unavailable';
+          emailText.innerHTML = `Alert sent to <b>${d.emails_sent[0].email}</b> for <b>${d.emails_sent[0].name}</b> (${d.emails_sent[0].confidence}% confidence)${gpsStr}`;
+          emailBox.classList.add('show');
+          setTimeout(()=>emailBox.classList.remove('show'),12000);
+          showToast(`📧 Email + GPS alert sent!`,'info');
+        } else {
+          emailNote = `⏳ Email cooldown active`;
+        }
+
+        addLog(t, true, top.name, top.confidence, emailNote);
+        showToast(`🚨 Match: ${top.name} (${top.confidence}%)`,'success');
+      } else {
+        setCamSt('🟢 Scanning — No match','active');
+        hideLiveMatch();
+        addLog(t, false);
+      }
+    } catch(e){setCamSt('⚠ Backend error','');addLog(t,null);}
+  },'image/jpeg',0.85);
+}
+
+function setCamSt(txt,cls){
+  const el=document.getElementById('cam-status');
+  el.textContent=txt; el.className='cam-badge '+(cls||'');
+}
+
+function showLiveMatch(p){
+  const img=p.photo_url
+    ? `<img class="lm-photo" src="http://127.0.0.1:5000${p.photo_url}" onerror="this.style.display='none'">`
+    : '<div style="width:72px;height:72px;border-radius:10px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:2rem">👤</div>';
+  document.getElementById('lm-hdr').innerHTML=`🚨 MATCH FOUND — ${p.confidence}% Confidence`;
+  document.getElementById('lm-body').innerHTML=`${img}
+    <div style="flex:1">
+      <div style="font-size:1.1rem;font-weight:700;color:#fff;font-family:Rajdhani,sans-serif;letter-spacing:1px">${p.name}</div>
+      <div style="font-size:0.8rem;color:var(--muted2);margin-top:6px;line-height:1.7">Age: ${p.age} · ${p.gender}<br/>📍 ${p.last_seen_location}<br/>📅 ${p.last_seen_date}<br/>📞 ${p.contact_phone}</div>
+    </div>
+    <div style="text-align:center">
+      <div class="lm-conf">${p.confidence}%</div>
+      <small style="color:var(--muted)">Match</small><br/>
+      <button onclick="openModal('${p.id}')" class="btn btn-cyan" style="margin-top:10px;padding:8px 16px;font-size:0.8rem">View Case →</button>
+    </div>`;
+  document.getElementById('live-match-box').classList.add('open');
+}
+
+function hideLiveMatch(){document.getElementById('live-match-box').classList.remove('open');}
+
+function addLog(time, matched, name='', conf=0, emailNote=''){
+  const log=document.getElementById('scan-log');
+  if(log.textContent.includes('Start the camera'))log.innerHTML='';
+  const cls  = matched===true?'match':matched===false?'nomatch':'err';
+  const icon = matched===true?'🚨':matched===false?'✓':'⚠';
+  let   txt  = matched===true?`Match: ${name} (${conf}%)`:matched===false?'No match':'Backend error';
+  if(emailNote) txt += ` &nbsp;<span style="color:var(--purple);font-size:0.75rem">${emailNote}</span>`;
+  const el=document.createElement('div');
+  el.className='scan-log-item '+cls;
+  el.innerHTML=`<span class="scan-log-time">${time}</span>${icon} ${txt}`;
+  log.insertBefore(el,log.firstChild);
+  while(log.children.length>40)log.removeChild(log.lastChild);
+}
+
+// ─── REPORT ───────────────────────────────────────────────────────────────────
+function onReportPhoto(e){
+  reportFile=e.target.files[0]; if(!reportFile)return;
+  const pr=document.getElementById('report-preview');
+  const rd=new FileReader(); rd.onload=ev=>{pr.src=ev.target.result;pr.style.display='block';}; rd.readAsDataURL(reportFile);
+}
+
+async function submitReport(){
+  const f={
+    name:document.getElementById('f-name').value.trim(),
+    age:document.getElementById('f-age').value,
+    gender:document.getElementById('f-gender').value,
+    last_seen_location:document.getElementById('f-location').value.trim(),
+    last_seen_date:document.getElementById('f-date').value,
+    description:document.getElementById('f-desc').value.trim(),
+    contact_name:document.getElementById('f-cname').value.trim(),
+    contact_phone:document.getElementById('f-phone').value.trim(),
+    contact_email:document.getElementById('f-email').value.trim()
+  };
+  if(!f.name||!f.age||!f.gender||!f.last_seen_location||!f.last_seen_date||!f.contact_name||!f.contact_phone){
+    showToast('Please fill all required fields','error');return;
+  }
+  const fd=new FormData();
+  Object.entries(f).forEach(([k,v])=>fd.append(k,v));
+  if(reportFile)fd.append('photo',reportFile);
+  try{
+    const r=await fetch(API+'/report',{method:'POST',body:fd,signal:AbortSignal.timeout(15000)});
+    const d=await r.json();
+    if(r.ok){
+      showToast(`✅ Case registered: ${d.case_number}`,'success');
+      document.querySelectorAll('#page-report input,#page-report select,#page-report textarea').forEach(el=>el.value='');
+      document.getElementById('report-preview').style.display='none';
+      reportFile=null;
+      if(f.contact_email){
+        showToast(`📧 AI alerts will be sent to ${f.contact_email} on match`,'info');
+      }
+    } else showToast('Error: '+(d.error||'Unknown'),'error');
+  } catch(e){showToast('Cannot connect — is python app.py running?','error');}
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+async function openModal(id){
+  try{
+    const p=await(await fetch(API+'/persons/'+id,{signal:AbortSignal.timeout(5000)})).json();
+    document.getElementById('modal-title').textContent=`${p.name} · ${p.case_number}`;
+    const img=p.photo_url
+      ? `<img class="modal-photo" src="http://127.0.0.1:5000${p.photo_url}" onerror="this.style.display='none'">`
+      : '<div style="text-align:center;font-size:5rem;padding:30px;opacity:0.3">👤</div>';
+    const rows=[
+      ['Case No.',`<span style="font-family:JetBrains Mono,monospace;color:var(--cyan)">${p.case_number}</span>`],
+      ['Status',`<span style="color:${p.status==='missing'?'var(--red)':'var(--green)'}">${p.status.toUpperCase()}</span>`],
+      ['Name',p.name],['Age',p.age],['Gender',p.gender],
+      ['Last Seen Date',p.last_seen_date],['Last Seen Location',p.last_seen_location],
+      ['Description',p.description||'–'],
+      ['Contact Person',p.contact_name],['Phone',p.contact_phone],
+      ['Email',p.contact_email?`<span style="color:var(--purple)">${p.contact_email}</span>`:'–'],
+      ['Email Notified',p.email_notified?'<span style="color:var(--green)">✅ Yes</span>':'<span style="color:var(--muted)">Not yet</span>'],
+      ['Reported On',new Date(p.reported_at).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})]
+    ];
+    document.getElementById('modal-body').innerHTML=`${img}
+      ${rows.map(([l,v])=>`<div class="detail-row"><div class="detail-lbl">${l}</div><div>${v}</div></div>`).join('')}
+      <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px">
+        ${p.status==='missing'?`<button class="found-btn" onclick="markFound('${p.id}')">✅ Mark as Found</button>`:''}
+        ${p.contact_email&&p.status==='missing'?`<button class="notify-btn" onclick="sendManualAlert('${p.id}','${p.contact_email}')">📧 Send Email Alert</button>`:''}
+      </div>`;
+    document.getElementById('modal-overlay').classList.add('open');
+  } catch(e){showToast('Could not load case details','error');}
+}
+
+async function markFound(id){
+  await fetch(API+'/persons/'+id+'/found',{method:'PUT'});
+  showToast('✅ Marked as found!','success'); closeModalDirect(); loadHome(); loadStats();
+}
+
+// ─── MANUAL EMAIL ALERT ───────────────────────────────────────────────────────
+async function sendManualAlert(id, email){
+  showToast('📧 Sending email alert…','info');
+  try{
+    const r=await fetch(API+'/persons/'+id+'/notify',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({confidence:0,location:'Manual trigger from FindHope dashboard'})
+    });
+    const d=await r.json();
+    if(d.success) showToast(`✅ Email alert sent to ${email}`,'success');
+    else showToast('Email failed: '+d.error,'error');
+  } catch(e){showToast('Cannot send — check backend connection','error');}
+}
+
+function closeModal(e){if(e.target===document.getElementById('modal-overlay'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('modal-overlay').classList.remove('open');}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+let toastTimer=null;
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show '+(type||'');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),4500);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+checkConn(); loadStats(); loadHome();
+</script>
+</body>
+</html>
